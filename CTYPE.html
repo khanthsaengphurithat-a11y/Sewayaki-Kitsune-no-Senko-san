@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senko-san Memory Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #fff5e6;
+        }
+        .senko-gradient {
+            background: linear-gradient(135deg, #ff9a44 0%, #ff6a00 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(255, 106, 0, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+
+    <!-- Navigation -->
+    <nav class="senko-gradient p-4 text-white shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                🦊 Senko-san Quiz
+            </h1>
+            <button onclick="showPage('admin-login')" class="text-sm bg-white/20 px-3 py-1 rounded hover:bg-white/30 transition">
+                Admin
+            </button>
+        </div>
+    </nav>
+
+    <div id="app-content" class="container mx-auto px-4 py-8 max-w-2xl">
+        <!-- Main Menu -->
+        <div id="page-home" class="text-center space-y-6">
+            <div class="bg-white p-8 rounded-3xl card-shadow border-4 border-[#ff9a44]">
+                <h2 class="text-3xl font-bold text-[#ff6a00] mb-4">ยินดีต้อนรับนะเจ้าคะ!</h2>
+                <p class="text-gray-600 mb-6">ตอบคำถามเกี่ยวกับโลกของข้าให้ครบ 20 ข้อ หากตอบถูกหมด รับไปเลย 20 บาท!</p>
+                <input type="text" id="player-name" placeholder="ระบุชื่อของคุณ..." class="w-full p-3 border-2 border-orange-200 rounded-xl mb-4 focus:outline-none focus:border-orange-500">
+                <button onclick="startQuiz()" class="senko-gradient w-full text-white py-4 rounded-xl text-xl font-bold hover:scale-105 transition-transform active:scale-95">
+                    เริ่มเล่นควิซเลย!
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="page-quiz" class="hidden space-y-4">
+            <div class="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm">
+                <span id="quiz-progress" class="font-bold text-orange-600">ข้อที่ 1/20</span>
+                <span id="quiz-score" class="text-sm text-gray-500">คะแนน: 0</span>
+            </div>
+            <div class="bg-white p-6 rounded-2xl card-shadow border-2 border-orange-100">
+                <h3 id="question-text" class="text-xl font-semibold mb-6">คำถามจะปรากฏที่นี่</h3>
+                <div id="options-container" class="grid gap-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="page-result" class="hidden text-center space-y-6">
+            <div class="bg-white p-8 rounded-3xl card-shadow">
+                <h2 class="text-4xl font-bold text-orange-500 mb-2">จบการทดสอบ!</h2>
+                <div id="result-summary" class="text-2xl py-4"></div>
+                <div class="bg-orange-50 p-4 rounded-xl mb-6">
+                    <p class="text-gray-600">เงินรางวัลที่ได้รับ</p>
+                    <p id="money-earned" class="text-5xl font-bold text-green-600">฿0</p>
+                </div>
+                <button onclick="location.reload()" class="bg-gray-200 w-full py-3 rounded-xl font-bold hover:bg-gray-300">กลับหน้าหลัก</button>
+            </div>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="page-admin-login" class="hidden max-w-md mx-auto">
+            <div class="bg-white p-8 rounded-2xl shadow-xl">
+                <h2 class="text-2xl font-bold mb-6 text-center">เข้าสู่ระบบ Admin</h2>
+                <div class="space-y-4">
+                    <input type="text" id="admin-user" placeholder="Username" class="w-full p-3 border rounded-lg">
+                    <input type="password" id="admin-pass" placeholder="Password" class="w-full p-3 border rounded-lg">
+                    <button onclick="handleLogin()" class="w-full bg-black text-white py-3 rounded-lg font-bold">เข้าสู่ระบบ</button>
+                    <button onclick="showPage('home')" class="w-full text-gray-500 text-sm">ยกเลิก</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="page-admin-dash" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">รายการประวัติผู้เล่น</h2>
+                <button onclick="showPage('home')" class="text-red-500 font-bold">ออกจากระบบ</button>
+            </div>
+            <div class="bg-white rounded-xl shadow overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="p-4 border-b">ชื่อผู้เล่น</th>
+                            <th class="p-4 border-b">คะแนน</th>
+                            <th class="p-4 border-b">เงินรางวัล</th>
+                            <th class="p-4 border-b">วันที่</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-table-body">
+                        <!-- Data rows -->
+                    </tbody>
+                </table>
+                <div id="empty-state" class="p-8 text-center text-gray-400 hidden">ยังไม่มีข้อมูลผู้เล่น</div>
+            </div>
+            <div class="mt-4">
+                <button onclick="clearHistory()" class="text-xs text-gray-400 underline">ล้างประวัติทั้งหมด</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const questions = [
+            { q: "เซ็นโกะซังมีอายุประมาณเท่าไหร่?", a: ["800 ปี", "500 ปี", "1,000 ปี", "200 ปี"], correct: 0 },
+            { q: "ชื่อเต็มของพระเอกคืออะไร?", a: ["คุโรโตะ นาคาโนะ", "คุโรโตะ ทานากะ", "ซาโต้ คุโรโตะ", "อาเบะ คุโรโตะ"], correct: 0 },
+            { q: "เซ็นโกะซังเป็นสัตว์เทพชนิดใด?", a: ["จิ้งจอก", "แมว", "แรคคูน", "หมาป่า"], correct: 0 },
+            { q: "สีผมของเซ็นโกะซังคือสีอะไร?", a: ["สีส้มทอง", "สีขาว", "สีชมพู", "สีน้ำเงิน"], correct: 0 },
+            { q: "เป้าหมายหลักของเซ็นโกะซังที่มาหาคุโรโตะคือ?", a: ["ปรนนิบัติให้หายเหนื่อย", "มาเก็บค่าเช่าบ้าน", "มาเรียนหนังสือ", "มาขโมยความลับ"], correct: 0 },
+            { q: "เพื่อนบ้านที่เป็นจิ้งจอกเหมือนกันชื่ออะไร?", a: ["ชิโระ", "คุโระ", "ริน", "ยูอิ"], correct: 0 },
+            { q: "ชิโระจัง มีพลังพิเศษที่โดดเด่นคืออะไร?", a: ["อ่านใจคน", "หายตัว", "การสร้างภาพมายา", "พละกำลังมหาศาล"], correct: 2 },
+            { q: "คุโรโตะทำงานอาชีพอะไร?", a: ["พนักงานบริษัท (Salaryman)", "นักเขียนการ์ตูน", "เชฟ", "หมอ"], correct: 0 },
+            { q: "จิ้งจอกตนที่เป็นเจ้านายหรือผู้ดูแลระดับสูงชื่ออะไร?", a: ["โยโซระ", "อามาเทรัส", "คางุยะ", "มิโกะ"], correct: 0 },
+            { q: "จิ้งจอกโยโซระ มีกี่หาง?", a: ["4 หาง", "9 หาง", "1 หาง", "2 หาง"], correct: 1 },
+            { q: "เซ็นโกะซังมักจะเรียกแทนตัวเองว่าอะไร?", a: ["วะราวะ (Warawa)", "วาตาชิ", "โอเระ", "โบคุ"], correct: 0 },
+            { q: "กิจกรรมที่คุโรโตะชอบทำกับหางของเซ็นโกะซังคือ?", a: ["มัดผม", "แปรงขน/ฟัดหาง", "ตัดขน", "ย้อมสี"], correct: 1 },
+            { q: "คิโคจิ (Kouenji) เพื่อนบ้านของคุโรโตะเป็นใคร?", a: ["นักศึกษา/นักวาดโดจิน", "ครู", "ตำรวจ", "พยาบาล"], correct: 0 },
+            { q: "อาหารที่เซ็นโกะซังชอบทำที่สุดคือ?", a: ["ข้าวเต้าหู้ทอด (Inari Sushi)", "ราเมง", "พิซซ่า", "สเต็ก"], correct: 0 },
+            { q: "ควันสีดำที่เกาะตัวคุโรโตะหมายถึงอะไร?", a: ["ความโชคร้าย", "ความเหนื่อยล้า/จิตใจด้านมืด", "คำสาป", "ฝุ่น"], correct: 1 },
+            { q: "สีของเสื้อผ้าประจำตัวของเซ็นโกะคือ?", a: ["ชุดมิโกะ แดง-ขาว", "ชุดเมด ดำ-ขาว", "ชุดนักเรียน", "ชุดกิโมโนม่วง"], correct: 0 },
+            { q: "ในโลกมนุษย์ เซ็นโกะซังทำความสะอาดบ้านด้วยอะไรเป็นส่วนใหญ่?", a: ["เวทมนตร์", "เครื่องดูดฝุ่นอัตโนมัติ", "ไม้กวาดและแรงกาย", "จ้างแม่บ้าน"], correct: 2 },
+            { q: "เซ็นโกะซังมักจะพูดลงท้ายประโยคว่าอะไร?", a: ["~นันโนะ", "~เดสึ", "~จายะ (Noja)", "~เนี้ยว"], correct: 2 },
+            { q: "ใครเป็นคนพากย์เสียงเซ็นโกะซัง (ภาษาญี่ปุ่น)?", a: ["Azumi Waki", "Kana Hanazawa", "Inori Minase", "Rie Takahashi"], correct: 0 },
+            { q: "ชื่อเรื่องภาษาไทยอย่างเป็นทางการคือ?", a: ["คุณเซ็นโกะ เทพธิดาสุนัขจิ้งจอกจอมปรนนิบัติ", "จิ้งจอกน้อยคอยดูแล", "วุ่นรักยัยจิ้งจอก", "เซ็นโกะซัง ผู้น่ารัก"], correct: 0 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let playerName = "";
+
+        // State Management
+        function showPage(pageId) {
+            const pages = ['home', 'quiz', 'result', 'admin-login', 'admin-dash'];
+            pages.forEach(p => {
+                document.getElementById(`page-${p}`).classList.add('hidden');
+            });
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+
+            if (pageId === 'admin-dash') loadAdminData();
+        }
+
+        // Quiz Logic
+        function startQuiz() {
+            const nameInput = document.getElementById('player-name').value;
+            if (!nameInput) {
+                alert("กรุณาใส่ชื่อก่อนนะเจ้าคะ!");
+                return;
+            }
+            playerName = nameInput;
+            currentQuestion = 0;
+            score = 0;
+            showPage('quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('quiz-progress').innerText = `ข้อที่ ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('quiz-score').innerText = `คะแนน: ${score}`;
+            document.getElementById('question-text').innerText = q.q;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.a.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-orange-400 hover:bg-orange-50 transition-all font-medium";
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(choice) {
+            if (choice === questions[currentQuestion].correct) {
+                score++;
+            }
+
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            showPage('result');
+            const totalMoney = score; // 1 Baht per score
+            document.getElementById('result-summary').innerText = `คุณ ${playerName} ตอบถูก ${score} จาก ${questions.length} ข้อ`;
+            document.getElementById('money-earned').innerText = `฿${totalMoney}`;
+
+            // Save to LocalStorage
+            const history = JSON.parse(localStorage.getItem('senko_history') || '[]');
+            history.push({
+                name: playerName,
+                score: score,
+                money: totalMoney,
+                date: new Date().toLocaleString('th-TH')
+            });
+            localStorage.setItem('senko_history', JSON.stringify(history));
+        }
+
+        // Admin Logic
+        function handleLogin() {
+            const user = document.getElementById('admin-user').value;
+            const pass = document.getElementById('admin-pass').value;
+
+            if (user === 'Admin' && pass === '1113333') {
+                showPage('admin-dash');
+            } else {
+                alert("Username หรือ Password ไม่ถูกต้อง!");
+            }
+        }
+
+        function loadAdminData() {
+            const history = JSON.parse(localStorage.getItem('senko_history') || '[]');
+            const tbody = document.getElementById('admin-table-body');
+            const emptyState = document.getElementById('empty-state');
+            
+            tbody.innerHTML = '';
+            
+            if (history.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            history.reverse().forEach(entry => {
+                const row = `
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-4 border-b">${entry.name}</td>
+                        <td class="p-4 border-b">${entry.score}/20</td>
+                        <td class="p-4 border-b text-green-600 font-bold">฿${entry.money}</td>
+                        <td class="p-4 border-b text-xs text-gray-500">${entry.date}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function clearHistory() {
+            if (confirm("ยืนยันการล้างข้อมูลทั้งหมดหรือไม่?")) {
+                localStorage.removeItem('senko_history');
+                loadAdminData();
+            }
+        }
+
+        // Handle enter key on inputs
+        document.getElementById('player-name').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') startQuiz();
+        });
+    </script>
+</body>
+</html>
